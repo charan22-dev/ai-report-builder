@@ -25,6 +25,20 @@ To test the checker, `eval_checker.py` breaks correct sentences on purpose:
 
 These are template sentences with planted errors, not a sample of real AI mistakes. `tests/test_report.py` adds 17 differently worded errors that the first version missed. The new checker blocks all of them.
 
+## How the real AI did
+
+I ran Claude Haiku 5.5 on all four sample weeks in the live app and read every sentence (24 Dec 2026).
+
+| Round | Summaries | Sentences | Passed | Blocked |
+|---|---|---|---|---|
+| While tuning the checker | 11 | 66 | 63 | 3 |
+| Final version | 4 | 24 | 24 | 0 |
+
+- **No wrong numbers or directions** in any of the 90 sentences, so this run did not show the checker catching a real AI mistake. The planted errors above test that.
+- **All three blocks were false alarms:** good sentences stopped for "but", "checking" and "value". Those words are now allowed.
+- **Reading the sentences that passed found two gaps:** one never said which region it meant, and "so" could introduce a cause. Both are now blocked, with tests.
+- The whole test cost about 2 US cents.
+
 ## What it found in the sample data
 
 In the last week of the data, one customer order for 80,995 paper birds (£168,470) was placed and then cancelled 12 minutes later. Net sales are unaffected, but it doubles the average order value to £950 and pushes returns to 35.7% of gross sales. The app flags the two lines so nobody reports that as a real change.
@@ -60,7 +74,7 @@ Tests: `pip install pytest`, then `python -m pytest`. One test recalculates net 
 ## Limits
 
 - The checker can't judge whether a sentence is useful. If one sentence cites several facts, it could still attach a number to the wrong one of them.
-- The real AI summary has not been tested yet, so how often the checker blocks its good sentences is unknown. `eval_ai.py` will measure it.
+- The real-AI test is small: 90 sentences from one dataset. Other data could bring out words the checker wrongly blocks. `eval_ai.py` repeats the test.
 - With an API key set, the app allows 5 new AI summaries per visitor and 100 a day, then uses the template.
 - One currency per file. Weeks run Monday to Sunday.
 - With an API key set, product and region names and weekly totals are sent to Anthropic. Sales rows and customer names are not.
