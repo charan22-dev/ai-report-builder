@@ -8,8 +8,7 @@ MODEL = "claude-haiku-5-5"
 
 PROMPT = """You write the summary at the top of a weekly sales report for a busy business owner.
 
-Use only the facts below. Return a JSON list of 4 to 6 objects and nothing else:
-[{{"text": "one plain sentence", "facts": ["fact_id", "fact_id"]}}]
+Use only the facts below. Write 4 to 6 plain sentences.
 
 Rules:
 - Copy numbers exactly as written in "shown_as". Never calculate, combine or estimate a number.
@@ -35,19 +34,32 @@ def facts_for_prompt(facts, currency):
     return json.dumps(rows, indent=1, ensure_ascii=False)
 
 
+def reply_shape(facts):
+    """The exact JSON the AI must return. It can only cite fact ids that exist."""
+    sentence = {
+        "type": "object",
+        "properties": {"text": {"type": "string"}, "facts": {"type": "array", "items": {"type": "string", "enum": list(facts)}}},
+        "required": ["text", "facts"],
+        "additionalProperties": False,
+    }
+    return {"type": "object", "properties": {"sentences": {"type": "array", "items": sentence}},
+            "required": ["sentences"], "additionalProperties": False}
+
+
 def write_with_ai(facts, currency, api_key, partial=False):
     import anthropic
 
     note = "- This week is incomplete. Say so in the first sentence.\n" if partial else ""
+    prompt = PROMPT.format(facts=facts_for_prompt(facts, currency), partial=note, words=", ".join(sorted(ALLOWED)))
     reply = anthropic.Anthropic(api_key=api_key, timeout=60).messages.create(
         model=MODEL,
-        max_tokens=1500,
-        messages=[{"role": "user", "content": PROMPT.format(
-            facts=facts_for_prompt(facts, currency), partial=note, words=", ".join(sorted(ALLOWED)))}],
+        max_tokens=4000,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": reply_shape(facts)}},
     )
-    text = "".join(block.text for block in reply.content if block.type == "text")
-    sentences = json.loads(text[text.index("["): text.rindex("]") + 1])
-    return [{"text": str(s["text"]), "facts": [str(f) for f in s["facts"]]} for s in sentences]
+    if reply.stop_reason != "end_turn":
+        raise ValueError(f"the AI stopped early: {reply.stop_reason}")
+    return json.loads("".join(block.text for block in reply.content if block.type == "text"))["sentences"]
 
 
 def write_with_template(facts, currency, partial=False):

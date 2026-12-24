@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 from checker import check_sentence
 from clean import NON_PRODUCT, clean, day_comes_first, guess_columns, read_csv, to_number
 from metrics import build, make_facts
+from summary import write_with_ai
 
 SAMPLE = ROOT / "sample_data" / "online_retail_nov_dec_2011.csv"
 
@@ -161,3 +162,36 @@ def test_change_on_the_wrong_metric_is_blocked(text, cited):
 ])
 def test_plain_correct_sentences_still_pass(text, cited):
     assert check_sentence({"text": text, "facts": cited}, MORE_FACTS) == []
+
+
+def fake_claude(monkeypatch, blocks, stop_reason="end_turn"):
+    """Replace the real AI with one that gives this reply, and record what it was asked."""
+    import anthropic
+    from types import SimpleNamespace
+
+    asked = {}
+
+    class Fake:
+        def __init__(self, **_):
+            self.messages = self
+
+        def create(self, **request):
+            asked.update(request)
+            return SimpleNamespace(stop_reason=stop_reason, content=[SimpleNamespace(**b) for b in blocks])
+
+    monkeypatch.setattr(anthropic, "Anthropic", Fake)
+    return asked
+
+
+def test_ai_reply_is_forced_into_a_fixed_shape(monkeypatch):
+    reply = '{"sentences": [{"text": "Net sales were £319,875.", "facts": ["net_sales"]}]}'
+    asked = fake_claude(monkeypatch, [{"type": "thinking", "thinking": "..."}, {"type": "text", "text": reply}])
+    assert write_with_ai(FACTS, "£", "key") == [{"text": "Net sales were £319,875.", "facts": ["net_sales"]}]
+    sentence = asked["output_config"]["format"]["schema"]["properties"]["sentences"]["items"]
+    assert sentence["properties"]["facts"]["items"]["enum"] == list(FACTS)  # it can't cite a fact that doesn't exist
+
+
+def test_ai_reply_that_was_cut_off_says_so(monkeypatch):
+    fake_claude(monkeypatch, [], stop_reason="max_tokens")
+    with pytest.raises(ValueError, match="max_tokens"):
+        write_with_ai(FACTS, "£", "key")
