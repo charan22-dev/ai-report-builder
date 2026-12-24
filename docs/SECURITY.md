@@ -6,7 +6,7 @@ DRAFT: Charan to confirm the "Accepted" section. Claude will follow it literally
 
 **Protect**
 - The Anthropic API key. It lives in `.streamlit/secrets.toml` or an environment variable, never in code or git.
-- API spend. Once a key is set on a public app, any visitor can trigger paid calls. Set a spend limit on the key before deploying.
+- API spend. The app allows 5 new AI summaries per visitor and 100 a day, then uses the template. A restart resets the count, so also keep a spend limit on the key.
 - Uploaded sales files. They are cached in memory, not written to disk by this code. Only totals, product names and region names go to Anthropic, never rows or customer names.
 
 **Likely problems**
@@ -15,4 +15,4 @@ DRAFT: Charan to confirm the "Accepted" section. Claude will follow it literally
 
 **Accepted**
 - Anyone with the link can use the app.
-- No accounts, audit log or rate limiting while it is a demo.
+- No accounts or audit log while it is a demo.

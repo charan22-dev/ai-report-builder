@@ -13,6 +13,10 @@ from export import to_html
 from metrics import build, make_facts, show
 from summary import write_with_ai, write_with_template
 
+# The app is public and every AI summary costs money, so both limits must have room before a paid call.
+MAX_AI_PER_VISITOR = 5
+MAX_AI_PER_DAY = 100
+
 SAMPLE = Path(__file__).parent / "sample_data" / "online_retail_nov_dec_2011.csv"
 
 st.set_page_config(page_title="AI Report Builder", page_icon="📊", layout="wide")
@@ -31,7 +35,27 @@ def get_api_key():
 # Cached so moving a widget doesn't re-clean the file or pay for the same AI summary twice.
 cached_read = st.cache_data(read_csv, show_spinner="Reading the file…", max_entries=5)
 cached_clean = st.cache_data(clean, show_spinner="Cleaning…", max_entries=5)
-cached_ai = st.cache_data(write_with_ai, show_spinner="Writing the summary…", max_entries=50, ttl=86400)
+
+
+@st.cache_resource(ttl=86400)
+def calls_today():
+    """One counter shared by every visitor. It resets after 24 hours or when the app restarts."""
+    return {"count": 0}
+
+
+class LimitReached(Exception):
+    pass
+
+
+@st.cache_data(show_spinner="Writing the summary…", max_entries=200, ttl=86400)
+def cached_ai(facts, currency, _key, partial):
+    """Runs only for a summary nobody has asked for yet, so repeat views are free and don't count."""
+    if st.session_state.get("ai_calls", 0) >= MAX_AI_PER_VISITOR or calls_today()["count"] >= MAX_AI_PER_DAY:
+        raise LimitReached
+    st.session_state["ai_calls"] = st.session_state.get("ai_calls", 0) + 1
+    calls_today()["count"] += 1
+    return write_with_ai(facts, currency, _key, partial)
+
 
 with st.sidebar:
     upload = st.file_uploader("Sales CSV", type=["csv", "txt"])
@@ -87,6 +111,9 @@ writer = "Written by AI"
 if key:
     try:
         sentences = cached_ai(facts, currency, key, report["partial"])
+    except LimitReached:
+        st.info("This demo has used its AI summaries for now, so this one comes from a template.")
+        sentences, writer = write_with_template(facts, currency, report["partial"]), "Written from a template"
     except Exception as error:  # the report must still work if the AI call fails
         st.warning(f"The AI summary failed ({type(error).__name__}), so this one comes from a template.")
         sentences, writer = write_with_template(facts, currency, report["partial"]), "Written from a template"

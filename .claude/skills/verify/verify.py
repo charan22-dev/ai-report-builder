@@ -59,5 +59,34 @@ notes = " ".join(w.value for w in app.warning)
 expect("5 Dec week: incomplete warning", bool(re.search("incomplete", notes)), True)
 expect("5 Dec week: large-order warning", bool(re.search("Single order lines", notes)), True)
 
+# With a key set, use a stand-in for the AI: it must be called once per new summary and stop at the limit.
+import summary
+
+calls = []
+real_ai = summary.write_with_ai
+
+
+def fake_ai(facts, currency, api_key, partial=False):
+    calls.append(1)
+    return [{"text": "Net sales surged because of the holidays.", "facts": ["net_sales"]},
+            *summary.write_with_template(facts, currency, partial)]
+
+
+summary.write_with_ai = fake_ai
+app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+app.secrets["ANTHROPIC_API_KEY"] = "not-a-real-key"
+app.run()
+expect("AI summary: bad sentence is blocked", ["surged" in e for e in blocked()], [True])
+app.run()
+expect("AI summary: repeat view makes no new call", len(calls), 1)
+for symbol in ("$", "€", "₹"):
+    for i in (0, 2):
+        next(s for s in app.selectbox if s.label == "Currency").set_value(symbol)
+        next(s for s in app.selectbox if s.label == "Week").select_index(i).run()
+expect("AI summary: calls stop at the visitor limit", len(calls), 5)
+expect("AI summary: visitor is told", any("used its AI summaries" in i.value for i in app.info), True)
+expect("AI summary: report still works", [len(app.exception), blocked()], [0, []])
+summary.write_with_ai = real_ai
+
 print(f"\n{'FAILED: ' + ', '.join(failures) if failures else 'VERIFIED: all checks passed'}")
 sys.exit(bool(failures))

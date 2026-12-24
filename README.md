@@ -2,8 +2,6 @@
 
 Turns a messy sales CSV into a weekly report. SQL calculates every number, AI writes the summary, and a checker compares each sentence with the data before it reaches the report.
 
-**Live app:** _add link_ · **60-second demo:** _add link_
-
 ## Why the checker matters
 
 AI summaries can state a wrong number with full confidence. Here the AI never sees the sales rows and never does maths. It gets a short list of calculated facts and must cite the ones it uses. Plain Python then blocks any sentence with a number that doesn't match its cited fact, a wrong direction (up or down), a metric it didn't cite, or any word outside a short approved list.
@@ -44,13 +42,6 @@ In the last week of the data, one customer order for 80,995 paper birds (£168,4
 - **Return rate:** value of returns in the week divided by gross sales in the week. A return may belong to an earlier week's order.
 - **Duplicates:** rows identical in every column are treated as double entries and removed. If your system records two identical lines on purpose, that would undercount sales.
 
-## Time saved
-
-| | Time |
-|---|---|
-| By hand in Excel | _time yourself once and add it_ |
-| With this app | _time yourself from upload to download_ |
-
 ## Run it
 
 ```
@@ -65,7 +56,8 @@ Tests: `pip install pytest`, then `python -m pytest`. One test recalculates net 
 ## Limits
 
 - The checker can't judge whether a sentence is useful. If one sentence cites several facts, it could still attach a number to the wrong one of them.
-- How often it blocks good sentences from the real AI has not been measured yet.
+- The real AI summary has not been tested yet, so how often the checker blocks its good sentences is unknown. `eval_ai.py` will measure it.
+- With an API key set, the app allows 5 new AI summaries per visitor and 100 a day, then uses the template.
 - One currency per file. Weeks run Monday to Sunday.
 - With an API key set, product and region names and weekly totals are sent to Anthropic. Sales rows and customer names are not.
 
