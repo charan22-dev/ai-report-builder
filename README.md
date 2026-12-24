@@ -2,6 +2,10 @@
 
 Turns a messy sales CSV into a weekly report. SQL calculates every number, AI writes the summary, and a checker compares each sentence with the data before it reaches the report.
 
+[**Live app**](https://ai-report-builder-charan.streamlit.app)
+
+*The app sleeps when nobody has used it for a while. If you see a "wake up" button, click it and give it a minute.*
+
 ## Why the checker matters
 
 AI summaries can state a wrong number with full confidence. Here the AI never sees the sales rows and never does maths. It gets a short list of calculated facts and must cite the ones it uses. Plain Python then blocks any sentence with a number that doesn't match its cited fact, a wrong direction (up or down), a metric it didn't cite, or any word outside a short approved list.
@@ -64,3 +68,6 @@ Tests: `pip install pytest`, then `python -m pytest`. One test recalculates net 
 ## Data
 
 77,684 real rows (14 Nov to 9 Dec 2011) from [Online Retail](https://doi.org/10.24432/C5BW33), Daqing Chen, UCI Machine Learning Repository, CC BY 4.0. Shortened by date, otherwise unchanged.
+
+---
+Built by [Charan Narayan](https://github.com/charan22-dev). See also: [Complaint Radar](https://github.com/charan22-dev/complaint-radar), AI triage for credit-card complaints, and [Checkout Leak Finder](https://github.com/charan22-dev/checkout-leak), funnel analysis on 4.3 million GA4 events.
