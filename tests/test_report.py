@@ -195,3 +195,25 @@ def test_ai_reply_that_was_cut_off_says_so(monkeypatch):
     fake_claude(monkeypatch, [], stop_reason="max_tokens")
     with pytest.raises(ValueError, match="max_tokens"):
         write_with_ai(FACTS, "£", "key")
+
+
+REAL_AI_FACTS = {
+    **MORE_FACTS,
+    "return_rate_change": {"label": "", "value": 34.7, "unit": "points"},
+    "top_region_share": {"label": "", "value": 85.9, "unit": "percent", "name": "United Kingdom"},
+}
+
+
+@pytest.mark.parametrize("text, cited, ok", [
+    # Good sentences the real AI wrote that were blocked for one harmless word.
+    ("This week is incomplete, but net sales were £319,875.", ["net_sales"], True),
+    ("SET OF 3 CAKE TINS is worth checking next at £500.", ["product_1"], True),
+    ("Net sales were £319,875 so far.", ["net_sales"], True),
+    # "so" states a cause.
+    ("Returns rose 34.7 points, so net sales were £319,875.", ["return_rate_change", "net_sales"], False),
+    # The reader can't tell what "it" is.
+    ("It is the top region, with a share of 85.9%.", ["top_region_share"], False),
+    ("United Kingdom is the top region, with a share of 85.9%.", ["top_region_share"], True),
+])
+def test_lessons_from_the_first_real_ai_summaries(text, cited, ok):
+    assert (check_sentence({"text": text, "facts": cited}, REAL_AI_FACTS) == []) is ok

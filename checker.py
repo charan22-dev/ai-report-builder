@@ -11,12 +11,12 @@ CHANGE_UNITS = ("change", "points", "money_change")
 
 UP = set("up rose risen grew grown increase increased higher gained climbed".split())
 DOWN = set("down fell fallen decrease decreased decline declined drop dropped lower".split())
-PLAIN = set("""a an and at average best biggest check compared customers for gross has have in incomplete is it its
-known largest last net next of order orders points previous product rate region return returns sales seller share so far
+PLAIN = set("""a an and at average best biggest but check checking compared customers for gross has have in incomplete is it its
+known largest last net next of order orders points previous product rate region return returns sales seller share
 sold than the there this to top total was week were with worth""".split())
 ALLOWED = UP | DOWN | PLAIN
-# "on" and "by" can introduce a cause ("down on returns"), so they are only allowed in these two forms.
-SAFE_PHRASES = re.compile(r"\bon (?:the previous|last) week\b|\bby (?=\W?\d)", re.IGNORECASE)
+# "on", "by" and "so" can introduce a cause ("down on returns"), so they are only allowed in these forms.
+SAFE_PHRASES = re.compile(r"\bon (?:the previous|last) week\b|\bso far\b|\bby (?=\W?\d)", re.IGNORECASE)
 
 # A metric may only be named if a fact about it is cited. Product and region facts are all net sales.
 METRICS = {
@@ -58,6 +58,8 @@ def check_sentence(sentence: dict, facts: dict) -> list:
     for name in sorted({f["name"] for f in facts.values() if "name" in f}, key=len, reverse=True):
         if name in text and not any(f.get("name") == name for f in cited):
             problems.append(f"names {name} without citing it")
+        if name not in text and any(f.get("name") == name for f in cited):
+            problems.append(f"doesn't say it is about {name}")
         text = text.replace(name, " ")
 
     for token in NUMBER.findall(text):
