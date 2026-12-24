@@ -200,6 +200,7 @@ def test_ai_reply_that_was_cut_off_says_so(monkeypatch):
 REAL_AI_FACTS = {
     **MORE_FACTS,
     "return_rate_change": {"label": "", "value": 34.7, "unit": "points"},
+    "avg_order": {"label": "", "value": 491.0, "unit": "money"},
     "top_region_share": {"label": "", "value": 85.9, "unit": "percent", "name": "United Kingdom"},
 }
 
@@ -209,6 +210,7 @@ REAL_AI_FACTS = {
     ("This week is incomplete, but net sales were £319,875.", ["net_sales"], True),
     ("SET OF 3 CAKE TINS is worth checking next at £500.", ["product_1"], True),
     ("Net sales were £319,875 so far.", ["net_sales"], True),
+    ("Average order value was £491.", ["avg_order"], True),
     # "so" states a cause.
     ("Returns rose 34.7 points, so net sales were £319,875.", ["return_rate_change", "net_sales"], False),
     # The reader can't tell what "it" is.

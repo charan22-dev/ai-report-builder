@@ -13,7 +13,7 @@ UP = set("up rose risen grew grown increase increased higher gained climbed".spl
 DOWN = set("down fell fallen decrease decreased decline declined drop dropped lower".split())
 PLAIN = set("""a an and at average best biggest but check checking compared customers for gross has have in incomplete is it its
 known largest last net next of order orders points previous product rate region return returns sales seller share
-sold than the there this to top total was week were with worth""".split())
+sold than the there this to top total value was week were with worth""".split())
 ALLOWED = UP | DOWN | PLAIN
 # "on", "by" and "so" can introduce a cause ("down on returns"), so they are only allowed in these forms.
 SAFE_PHRASES = re.compile(r"\bon (?:the previous|last) week\b|\bso far\b|\bby (?=\W?\d)", re.IGNORECASE)
