@@ -1,5 +1,7 @@
 # AI Report Builder
 
+![AI Report Builder: the return rate jumped to 35.7% because of one cancelled order for 80,995 paper birds](images/cover.png)
+
 Turns a messy sales CSV into a weekly report. SQL calculates every number, AI writes the summary, and a checker compares each sentence with the data before it reaches the report.
 
 [**Live app**](https://ai-report-builder-charan.streamlit.app)
@@ -27,7 +29,7 @@ These are template sentences with planted errors, not a sample of real AI mistak
 
 ## How the real AI did
 
-I ran Claude Haiku 5.5 on all four sample weeks in the live app and read every sentence (24 Dec 2026).
+Claude Haiku 5.5 wrote summaries for all four sample weeks in the live app, and every sentence was checked by reading it, with Claude Code's help (24 Dec 2026).
 
 | Round | Summaries | Sentences | Passed | Blocked |
 |---|---|---|---|---|
