@@ -1,7 +1,5 @@
 # Threat model
 
-DRAFT: Charan to confirm the "Accepted" section. Claude will follow it literally.
-
 **What it is:** a portfolio demo, meant to be public, with no login and no database.
 
 **Protect**
